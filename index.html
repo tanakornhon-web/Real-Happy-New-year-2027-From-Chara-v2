@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027 * Undertale</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Press+Start+2P&family=VT323&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #000000;
+      --white: #ffffff;
+      --yellow: #ffff00;
+      --red: #ff3b3b;
+      --gray: #9a9a9a;
+      --font-th: 'Chakra Petch', sans-serif;
+      --font-en: 'VT323', monospace;
+      --font-pixel: 'Press Start 2P', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--white);
+      font-family: var(--font-th);
+    }
+
+    body.lang-en {
+      font-family: var(--font-en);
+    }
+
+    .wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 16px 28px;
+      gap: 18px;
+    }
+
+    /* แถบปุ่มควบคุมด้านบนแบบเรียบๆ */
+    .top-bar {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-btn {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--white);
+      background: var(--bg);
+      border: 2px solid var(--white);
+      padding: 7px 10px;
+      cursor: pointer;
+    }
+
+    .hud-btn:hover,
+    .hud-btn.active {
+      color: var(--yellow);
+      border-color: var(--yellow);
+    }
+
+    .audio-note {
+      width: 100%;
+      max-width: 720px;
+      min-height: 18px;
+      font-size: 13px;
+      color: var(--gray);
+      text-align: right;
+    }
+
+    /* เวทีหลัก */
+    .stage {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .screen {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ดาว SAVE หน้าแรก */
+    .save-star {
+      width: 56px;
+      height: 56px;
+    }
+
+    .title-text {
+      font-family: var(--font-pixel);
+      font-size: clamp(18px, 4vw, 28px);
+      color: var(--yellow);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* กรอบรูป Chara (ใช้รูปจริงของผู้ใช้ทั้งสองรูป) */
+    .portrait-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .portrait-box {
+      width: 210px;
+      height: 176px;
+      border: 4px solid var(--white);
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .portrait-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .portrait-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* สลับภาพปากปิด / ปากเปิดแบบซ่อนแสดงเพื่อกันกระพริบ */
+    .portrait-inner .img-talk {
+      display: none;
+    }
+    .portrait-inner.mouth-open .img-idle {
+      display: none;
+    }
+    .portrait-inner.mouth-open .img-talk {
+      display: block;
+    }
+
+    /* โหมด ERASE 2026? */
+    .portrait-box.creepy {
+      border-color: var(--red);
+    }
+    .portrait-box.creepy .portrait-img {
+      filter: contrast(1.35) brightness(0.75) saturate(1.3) drop-shadow(0 0 8px rgba(255, 0, 0, 0.7));
+      animation: jitter 0.2s steps(2, end) infinite;
+    }
+
+    @keyframes jitter {
+      0% { transform: translate(0, 0); }
+      50% { transform: translate(-1px, 1px); }
+      100% { transform: translate(1px, -1px); }
+    }
+
+    .img-missing {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      color: var(--yellow);
+      font-size: 13px;
+      text-align: center;
+      padding: 10px;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.5;
+    }
+    .img-missing.show {
+      display: flex;
+    }
+
+    .speaker {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: var(--white);
+      letter-spacing: 1px;
+    }
+
+    /* กล่องข้อความสไตล์ Undertale */
+    .dialog-box {
+      width: 100%;
+      min-height: 170px;
+      background: var(--bg);
+      border: 4px solid var(--white);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+    }
+
+    .dialog-box.shake {
+      border-color: var(--red);
+      animation: shake 0.4s linear;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .dialog-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .asterisk {
+      font-family: var(--font-pixel);
+      font-size: 18px;
+      line-height: 1.3;
+      flex-shrink: 0;
+      color: var(--white);
+    }
+
+    .asterisk.is-quote {
+      color: var(--yellow);
+    }
+
+    .asterisk.is-creepy {
+      color: var(--red);
+    }
+
+    .dialog-text {
+      font-size: clamp(20px, 3.2vw, 24px);
+      line-height: 1.65;
+      color: var(--white);
+      white-space: pre-wrap;
+      min-height: 76px;
+    }
+
+    body.lang-en .dialog-text {
+      font-size: clamp(26px, 4.2vw, 31px);
+      line-height: 1.32;
+    }
+
+    /* สีเหลืองเมื่อเป็น Quote / คำขวัญ */
+    .dialog-text.is-quote {
+      color: var(--yellow);
+    }
+
+    /* สีแดงเมื่อกด ERASE 2026? */
+    .dialog-text.is-creepy {
+      color: var(--red);
+    }
+
+    .choices {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .choices.show {
+      display: flex;
+    }
+
+    .ut-btn {
+      font-family: var(--font-th);
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--white);
+      background: var(--bg);
+      border: 3px solid var(--white);
+      padding: 10px 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 150px;
+      justify-content: center;
+    }
+
+    body.lang-en .ut-btn {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      padding: 12px 18px;
+    }
+
+    .ut-btn:hover,
+    .ut-btn:focus-visible {
+      outline: none;
+      color: var(--yellow);
+      border-color: var(--yellow);
+    }
+
+    .ut-btn.danger:hover,
+    .ut-btn.danger:focus-visible {
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .heart {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .dialog-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--gray);
+    }
+
+    .next-blink {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--yellow);
+      animation: blink 0.9s steps(2, end) infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    .hint {
+      font-size: 13px;
+      color: var(--gray);
+      text-align: center;
+    }
+
+    /* หน้าต่างเลือกไฟล์ทดสอบในเครื่องแบบเรียบๆ */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg);
+      border: 4px solid var(--white);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      color: var(--yellow);
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--gray);
+      line-height: 1.5;
+    }
+
+    .file-row {
+      border: 2px solid #333;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .file-row label {
+      font-size: 13px;
+      color: var(--yellow);
+    }
+
+    .file-row input {
+      color: var(--white);
+      font-size: 13px;
+    }
+
+    .status-ok {
+      font-size: 12px;
+      color: #4cd137;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg);
+      border: 3px solid var(--yellow);
+      color: var(--yellow);
+      padding: 8px 16px;
+      font-size: 14px;
+      display: none;
+      z-index: 40;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    @media (max-width: 560px) {
+      .portrait-box {
+        width: 180px;
+        height: 150px;
+      }
+      .dialog-box {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body class="lang-th">
+  <div class="wrap">
+    <!-- แถบบน -->
+    <header class="top-bar">
+      <button class="hud-btn" id="btn-lang" type="button">★ TH | EN</button>
+      <div class="controls">
+        <button class="hud-btn" id="btn-ost" type="button">♪ OST: OFF</button>
+        <button class="hud-btn" id="btn-files" type="button">[ FILES ]</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- หน้าแรก -->
+      <section class="screen active" id="screen-title">
+        <svg class="save-star" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+          <rect x="11" y="1" width="2" height="22" fill="#ffff00" />
+          <rect x="1" y="11" width="22" height="2" fill="#ffff00" />
+          <rect x="9" y="7" width="6" height="10" fill="#ffff00" />
+          <rect x="7" y="9" width="10" height="6" fill="#ffff00" />
+        </svg>
+
+        <h1 class="title-text">2026 &rarr; 2027</h1>
+
+        <div class="dialog-box" style="cursor: default;">
+          <div class="dialog-row">
+            <span class="asterisk">*</span>
+            <p class="dialog-text" id="title-msg"></p>
+          </div>
+          <div class="choices show">
+            <button class="ut-btn" id="btn-start" type="button">
+              <svg class="heart" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                <path fill="#ff0000" d="M2 3h4v2h1v1h2V5h1V3h4v5h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2z"/>
+              </svg>
+              <span id="lbl-start">เริ่มต้น</span>
+            </button>
+          </div>
+        </div>
+        <p class="hint" id="title-hint"></p>
+      </section>
+
+      <!-- หน้า Chara พูดคนเดียวทั้งหมด -->
+      <section class="screen" id="screen-talk">
+        <div class="portrait-wrap">
+          <div class="portrait-box" id="portrait-box">
+            <div class="portrait-inner" id="portrait-inner">
+              <img class="portrait-img img-idle" id="img-idle" src="./assets/chara1.png" alt="Chara" decoding="sync" />
+              <img class="portrait-img img-talk" id="img-talk" src="./assets/chara2%20mouth%20open.png" alt="Chara talking" decoding="sync" />
+            </div>
+            <div class="img-missing" id="img-missing">
+              ไม่พบไฟล์ chara1.png<br />
+              วางใน ./assets/ หรือกด [ FILES ]
+            </div>
+          </div>
+          <div class="speaker">CHARA</div>
+        </div>
+
+        <div class="dialog-box" id="dialog-box" role="button" tabindex="0">
+          <div class="dialog-row">
+            <span class="asterisk" id="dialog-star">*</span>
+            <div class="dialog-text" id="dialog-text"></div>
+          </div>
+
+          <div class="choices" id="choice-row">
+            <button class="ut-btn" id="btn-enter" type="button">
+              <svg class="heart" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                <path fill="#ff0000" d="M2 3h4v2h1v1h2V5h1V3h4v5h-2v2h-2v2H9v2H7v-2H6v-2H4V8H2z"/>
+              </svg>
+              <span>ENTER 2027</span>
+            </button>
+            <button class="ut-btn danger" id="btn-erase" type="button">
+              <span>ERASE 2026?</span>
+            </button>
+          </div>
+
+          <div class="choices" id="end-row">
+            <button class="ut-btn" id="btn-copy" type="button">
+              <span id="lbl-copy">คัดลอกคำอวยพร</span>
+            </button>
+            <button class="ut-btn" id="btn-replay" type="button">
+              <span id="lbl-replay">เล่นอีกครั้ง</span>
+            </button>
+          </div>
+
+          <div class="dialog-foot">
+            <span id="dialog-progress">1 / 14</span>
+            <span class="next-blink" id="next-blink">▼ NEXT</span>
+          </div>
+        </div>
+        <p class="hint" id="talk-hint"></p>
+      </section>
+    </main>
+
+    <div class="audio-note" id="audio-note"></div>
+  </div>
+
+  <!-- หน้าต่างเลือกไฟล์ทดสอบในเครื่อง -->
+  <div class="modal" id="file-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-title" id="m-title">* LOAD ASSETS</div>
+      <p class="modal-desc" id="m-desc"></p>
+
+      <div class="file-row">
+        <label for="inp-idle">chara1.png (หุบปาก / ปกติ)</label>
+        <input type="file" id="inp-idle" accept="image/*" />
+        <span class="status-ok" id="st-idle"></span>
+      </div>
+
+      <div class="file-row">
+        <label for="inp-talk">chara2 mouth open.png (อ้าปากพูด)</label>
+        <input type="file" id="inp-talk" accept="image/*" />
+        <span class="status-ok" id="st-talk"></span>
+      </div>
+
+      <div class="file-row">
+        <label for="inp-ost">the_choice_073.mp3 (เพลง OST 073 - The Choice)</label>
+        <input type="file" id="inp-ost" accept="audio/*" />
+        <span class="status-ok" id="st-ost"></span>
+      </div>
+
+      <div class="choices show">
+        <button class="ut-btn" id="btn-reset" type="button">RESET</button>
+        <button class="ut-btn" id="btn-close-modal" type="button">DONE</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       1) ตั้งค่าไฟล์ Assets (หาทั้งใน ./assets/ และโฟลเดอร์เดียวกับ index.html)
+       ========================================================================= */
+    const ASSETS = {
+      idle: [
+        "./assets/chara1.png",
+        "./chara1.png",
+      ],
+      talk: [
+        "./assets/chara2%20mouth%20open.png",
+        "./chara2%20mouth%20open.png",
+        "./assets/chara2 mouth open.png",
+        "./chara2 mouth open.png",
+      ],
+      ost: [
+        "./assets/the_choice_073.mp3",
+        "./the_choice_073.mp3",
+        "./assets/the_choice.mp3",
+        "./the_choice.mp3",
+        "./assets/073.mp3",
+        "./073.mp3",
+        "./assets/the_choice_073.ogg",
+        "./the_choice_073.ogg",
+        "./assets/the_choice_073.wav",
+        "./the_choice_073.wav",
+      ],
+      voiceBlip: "", // ใส่ path เสียงพูดสั้นๆ ได้ถ้ามี เช่น "./assets/chara_voice.wav"
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const customName = (params.get("to") || "").trim().slice(0, 40);
+    const startLang = params.get("lang") === "en" ? "en" : "th";
+
+    function recipient(lang) {
+      if (customName) return customName;
+      return lang === "th" ? "เพื่อนรัก" : "my friend";
+    }
+
+    /* =========================================================================
+       2) ข้อความหน้าจอ & บทพูด (Chara พูดคนเดียวทั้งหมด / Quote = สีเหลือง)
+       ========================================================================= */
+    const UI = {
+      th: {
+        titleMsg: "คืนสุดท้ายของปี 2026 กำลังจะผ่านไป... กดเริ่มเพื่อฟังเสียงจาก Chara และเพลง The Choice (OST 073)",
+        lblStart: "เริ่มต้น",
+        titleHint: "เคล็ดลับ: เติม ?to=ชื่อเพื่อน ต่อท้ายลิงก์ได้นะ",
+        talkHint: "แตะกล่องข้อความ หรือกด Space / Enter เพื่อไปต่อ",
+        next: "▼ ต่อ",
+        copy: "คัดลอกคำอวยพร",
+        replay: "เล่นอีกครั้ง",
+        copied: "* คัดลอกแล้ว!",
+        ostMissing: "* ยังไม่พบไฟล์ the_choice_073.mp3 — วางคู่ index.html หรือกด [ FILES ] เพื่อเลือกไฟล์",
+        ostReady: "♪ กำลังเล่น: The Choice (OST 073)",
+        mDesc: "เลือกไฟล์จากเครื่องเพื่อลองเล่นก่อนได้เลย (ไม่อัปโหลดไปไหน) บน GitHub ให้วางไฟล์ใน ./assets/ หรือข้างๆ index.html",
+        loaded: "โหลดสำเร็จ ✓",
+      },
+      en: {
+        titleMsg: "The final night of 2026 is almost over... Press START to hear Chara and The Choice (OST 073).",
+        lblStart: "START",
+        titleHint: "Tip: Add ?to=Name at the end of the URL to personalize it.",
+        talkHint: "Click the dialog box or press Space / Enter to continue.",
+        next: "▼ NEXT",
+        copy: "COPY WISH",
+        replay: "REPLAY",
+        copied: "* Copied!",
+        ostMissing: "* the_choice_073.mp3 not found — place next to index.html or click [ FILES ].",
+        ostReady: "♪ Playing: The Choice (OST 073)",
+        mDesc: "Pick local files to preview immediately (nothing is uploaded). On GitHub, place them in ./assets/ or beside index.html.",
+        loaded: "Loaded ✓",
+      },
+    };
+
+    const SCRIPT = [
+      {
+        th: () => `สวัสดี... ${recipient("th")} ในที่สุดก็เดินมาถึงคืนสุดท้ายของปี 2026 กันแล้วสินะ`,
+        en: () => `Greetings, ${recipient("en")}. So... we finally reached the final night of 2026.`,
+      },
+      {
+        th: () => `มองย้อนกลับไปตลอดปีนี้ นายผ่านทั้งวันที่หัวเราะและวันที่เหนื่อยล้ามามากมายเลย...`,
+        en: () => `Looking back across this year, you carried yourself through plenty of laughter and exhausting days...`,
+      },
+      {
+        th: () => `ก่อนที่จะหมดปี ฉันมีประโยคบางอย่างอยากฝากให้นายเก็บไว้ฟังนะ...`,
+        en: () => `Before this year ends, there are a few lines I want to share with you...`,
+      },
+      {
+        quote: true,
+        th: () => `“แม้จะผ่านอะไรมามากมายแค่ไหน สุดท้ายแล้ว... ก็ยังคงเป็นตัวคุณอยู่ดี”`,
+        en: () => `"Despite everything, it's still you."`,
+      },
+      {
+        quote: true,
+        th: () => `“การได้รู้ว่าสักวันหนึ่งเจ้าหนูอาจกล้าออกจากรูและไปคว้าชีสมาได้... มันทำให้คุณเปี่ยมไปด้วยความมุ่งมั่น”`,
+        en: () => `"Knowing the mouse might one day leave its hole and get the cheese... It fills you with determination."`,
+      },
+      {
+        quote: true,
+        th: () => `“ดูแลตัวเองดีๆ ล่ะ เจ้าหนู เพราะยังมีใครบางคนที่เป็นห่วงเธออยู่มากๆ เลยนะ”`,
+        en: () => `"take care of yourself, kid. 'cause someone really cares about you."`,
+      },
+      {
+        quote: true,
+        th: () => `“เธอยังยอมแพ้ตอนนี้ไม่ได้หรอกนะ... จงมุ่งมั่นเอาไว้ต่อไป!”`,
+        en: () => `"You cannot give up just yet... Stay determined!"`,
+      },
+      {
+        isChoice: true,
+        th: () => `เอาล่ะ ก่อนที่จะก้าวเข้าสู่ปี 2027 ถึงเวลาตัดสินใจแล้ว... นายจะเลือกทางไหนดี?`,
+        en: () => `Now then, before we step into 2027, it's time to choose. What will you do?`,
+      },
+      {
+        th: () => `เลือกได้ดีมาก... งั้นฉันขอฝากคำขวัญปีใหม่ 2027 เอาไว้ให้เก็บใส่กล่องเซฟนะ`,
+        en: () => `A wonderful choice... Let me leave these 2027 mottos inside your SAVE file.`,
+      },
+      {
+        quote: true,
+        th: () => `“บันทึกความทรงจำปี 2026 ไว้ในกล่องเซฟ แล้วก้าวสู่ปี 2027 ด้วยความมุ่งมั่น (DETERMINATION) เต็มเปี่ยม”`,
+        en: () => `"SAVE the memories of 2026, and step into 2027 filled with full DETERMINATION."`,
+      },
+      {
+        quote: true,
+        th: () => `“ปีใหม่นี้ไม่จำเป็นต้องเอาชนะทุกคน แค่เมตตาตัวเองและคนที่คุณรักให้มากขึ้นอีกนิดก็พอ”`,
+        en: () => `"You don't need to defeat everyone this year—just show a little more MERCY to yourself and those you love."`,
+      },
+      {
+        quote: true,
+        th: () => `“เริ่มบทใหม่ของชีวิตโดยไม่ต้อง RESET ความฝัน แค่โหลดกำลังใจขึ้นมาแล้วเดินต่อไปข้างหน้า”`,
+        en: () => `"Begin a new chapter without RESETting your dreams—just load your courage and keep walking forward."`,
+      },
+      {
+        th: () => `ขอให้ปี 2027 เป็นปีที่ใจดีกับ${recipient("th")}มากๆ เต็มไปด้วยสุขภาพที่ดี รอยยิ้ม และทุกความฝันที่ค่อยๆ กลายเป็นจริงนะ`,
+        en: () => `May 2027 be gentle to you, ${recipient("en")}. Wishing you good health, warm laughter, and dreams slowly coming true.`,
+      },
+      {
+        quote: true,
+        isEnding: true,
+        th: () => `“สวัสดีปีใหม่ 2027!”`,
+        en: () => `"Happy New Year 2027!"`,
+      },
+    ];
+
+    /* ข้อความเดิมเป๊ะเมื่อกด ERASE 2026? */
+    const ERASE_LINE = {
+      creepy: true,
+      th: () => `หึ... จะลบ 2026 ทิ้งเลยเหรอ?\n...ล้อเล่นน่ะ! ความทรงจำดีๆ และคนที่อยู่ข้างนายในปีนี้ จะลบทิ้งไปทำไมกัน เก็บไว้ในกล่องเซฟดีกว่าเนอะ`,
+      en: () => `Heh... really going to ERASE 2026?\n...Just kidding! Why erase the good memories and the people who stood by you? Better keep them saved.`,
+    };
+
+    /* =========================================================================
+       3) สถานะระบบ
+       ========================================================================= */
+    const state = {
+      lang: startLang,
+      screen: "title",
+      idx: 0,
+      inErase: false,
+      typing: false,
+      timer: null,
+      pos: 0,
+      graphemes: [],
+      mouthOpen: false,
+      audioOn: false,
+      ostSrcCustom: "",
+      ostFailed: false,
+      ostPlaying: false,
+    };
+
+    const objectUrls = [];
+    let imgToken = 0;
+    let idleFound = "";
+    let talkFound = "";
+
+    /* =========================================================================
+       4) ระบบรูปตัวละคร (chara1.png & chara2 mouth open.png)
+       ========================================================================= */
+    function updatePortraitImgs() {
+      const idleEl = document.getElementById("img-idle");
+      const talkEl = document.getElementById("img-talk");
+      if (idleFound) idleEl.src = idleFound;
+      if (talkFound) talkEl.src = talkFound;
+      else if (idleFound) talkEl.src = idleFound;
+    }
+
+    function probeImgList(list, token, onOk, onFail) {
+      let i = 0;
+      function next() {
+        if (token !== imgToken) return;
+        if (i >= list.length) {
+          onFail();
+          return;
+        }
+        const url = list[i++];
+        const im = new Image();
+        im.onload = () => {
+          if (token !== imgToken) return;
+          onOk(url);
+        };
+        im.onerror = next;
+        im.src = url;
+      }
+      next();
+    }
+
+    function loadDefaultImages() {
+      imgToken++;
+      const token = imgToken;
+      idleFound = "";
+      talkFound = "";
+      document.getElementById("img-missing").classList.remove("show");
+
+      probeImgList(
+        ASSETS.idle,
+        token,
+        (url) => {
+          idleFound = url;
+          updatePortraitImgs();
+          document.getElementById("img-missing").classList.remove("show");
+        },
+        () => {
+          document.getElementById("img-missing").classList.add("show");
+        }
+      );
+
+      probeImgList(
+        ASSETS.talk,
+        token,
+        (url) => {
+          talkFound = url;
+          updatePortraitImgs();
+        },
+        () => {
+          talkFound = "";
+          updatePortraitImgs();
+        }
+      );
+    }
+
+    /* =========================================================================
+       5) ระบบเสียงเพลง The Choice (OST 073) + เสียงพูดสั้นๆ
+       ========================================================================= */
+    const ostEl = new Audio();
+    ostEl.loop = true;
+    ostEl.volume = 0.55;
+
+    let ostIdx = 0;
+    let audioCtx = null;
+    let voiceBuffer = null;
+    let lastBlip = 0;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    async function loadCustomVoice(url) {
+      if (!url) return;
+      try {
+        ensureAudioCtx();
+        const r = await fetch(url);
+        if (!r.ok) return;
+        const buf = await r.arrayBuffer();
+        voiceBuffer = await audioCtx.decodeAudioData(buf);
+      } catch {
+        voiceBuffer = null;
+      }
+    }
+
+    function renderAudioNote() {
+      const note = document.getElementById("audio-note");
+      if (state.ostFailed) {
+        note.textContent = UI[state.lang].ostMissing;
+      } else if (state.audioOn && state.ostPlaying) {
+        note.textContent = UI[state.lang].ostReady;
+      } else {
+        note.textContent = "";
+      }
+    }
+
+    function updateOstBtn() {
+      const btn = document.getElementById("btn-ost");
+      btn.textContent = state.audioOn ? "♪ OST: ON" : "♪ OST: OFF";
+      btn.classList.toggle("active", state.audioOn);
+      renderAudioNote();
+    }
+
+    function tryPlayOstCandidate() {
+      if (!state.audioOn) return;
+      if (state.ostSrcCustom) {
+        if (ostEl.src !== state.ostSrcCustom) {
+          ostEl.src = state.ostSrcCustom;
+        }
+        ostEl.play().then(() => {
+          state.ostPlaying = true;
+          state.ostFailed = false;
+          renderAudioNote();
+        }).catch(() => {});
+        return;
+      }
+
+      if (ostIdx >= ASSETS.ost.length) {
+        state.ostPlaying = false;
+        state.ostFailed = true;
+        renderAudioNote();
+        return;
+      }
+
+      const url = ASSETS.ost[ostIdx++];
+      ostEl.src = url;
+      ostEl.play().then(() => {
+        state.ostPlaying = true;
+        state.ostFailed = false;
+        renderAudioNote();
+      }).catch((err) => {
+        // ถ้าถูกบล็อก autoplay ยังไม่ถือว่าไฟล์หาย
+        if (err && err.name === "NotAllowedError") {
+          state.ostPlaying = false;
+          renderAudioNote();
+        }
+      });
+    }
+
+    ostEl.addEventListener("error", () => {
+      if (state.ostSrcCustom) {
+        state.ostPlaying = false;
+        state.ostFailed = true;
+        renderAudioNote();
+        return;
+      }
+      if (state.audioOn) {
+        tryPlayOstCandidate();
+      }
+    });
+
+    function toggleAudio(forceOn = null) {
+      state.audioOn = forceOn !== null ? forceOn : !state.audioOn;
+      if (state.audioOn) {
+        ensureAudioCtx();
+        if (state.ostFailed && !state.ostSrcCustom) {
+          ostIdx = 0;
+          state.ostFailed = false;
+        }
+        if (ostEl.src && ostEl.readyState >= 2 && !state.ostFailed) {
+          ostEl.play().then(() => {
+            state.ostPlaying = true;
+            renderAudioNote();
+          }).catch(() => {});
+        } else {
+          tryPlayOstCandidate();
+        }
+      } else {
+        ostEl.pause();
+        state.ostPlaying = false;
+      }
+      updateOstBtn();
+    }
+
+    function playVoiceBlip(creepy = false) {
+      if (!state.audioOn) return;
+      const now = performance.now();
+      if (now - lastBlip < 50) return;
+      lastBlip = now;
+      ensureAudioCtx();
+      if (!audioCtx) return;
+
+      const t = audioCtx.currentTime;
+      if (voiceBuffer) {
+        const src = audioCtx.createBufferSource();
+        const g = audioCtx.createGain();
+        src.buffer = voiceBuffer;
+        src.playbackRate.value = creepy ? 0.72 : 0.96 + Math.random() * 0.08;
+        g.gain.value = 0.22;
+        src.connect(g);
+        g.connect(audioCtx.destination);
+        src.start(t);
+        return;
+      }
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = creepy ? "sawtooth" : "square";
+      const base = creepy ? 155 : 275;
+      osc.frequency.setValueAtTime(base + Math.random() * 28, t);
+      gain.gain.setValueAtTime(0.032, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.048);
+    }
+
+    /* =========================================================================
+       6) ฟังก์ชันบทสนทนา & สลับภาษา
+       ========================================================================= */
+    function splitGraphemes(str) {
+      if (typeof Intl !== "undefined" && Intl.Segmenter) {
+        return Array.from(new Intl.Segmenter(state.lang, { granularity: "grapheme" }).segment(str), (s) => s.segment);
+      }
+      return Array.from(str);
+    }
+
+    function currentLine() {
+      return state.inErase ? ERASE_LINE : SCRIPT[state.idx];
+    }
+
+    function setMouth(open) {
+      state.mouthOpen = open;
+      document.getElementById("portrait-inner").classList.toggle("mouth-open", open);
+    }
+
+    function applyUI() {
+      const t = UI[state.lang];
+      document.documentElement.lang = state.lang;
+      document.body.classList.toggle("lang-th", state.lang === "th");
+      document.body.classList.toggle("lang-en", state.lang === "en");
+
+      document.getElementById("btn-lang").textContent = state.lang === "th" ? "★ TH | EN" : "TH | ★ EN";
+      document.getElementById("title-msg").textContent = t.titleMsg;
+      document.getElementById("lbl-start").textContent = t.lblStart;
+      document.getElementById("title-hint").textContent = t.titleHint;
+      document.getElementById("talk-hint").textContent = t.talkHint;
+      document.getElementById("next-blink").textContent = t.next;
+      document.getElementById("lbl-copy").textContent = t.copy;
+      document.getElementById("lbl-replay").textContent = t.replay;
+      document.getElementById("m-desc").textContent = t.mDesc;
+      renderAudioNote();
+    }
+
+    function showLine(line, instant = false) {
+      clearTimeout(state.timer);
+      const textEl = document.getElementById("dialog-text");
+      const starEl = document.getElementById("dialog-star");
+      const pBox = document.getElementById("portrait-box");
+      const choiceRow = document.getElementById("choice-row");
+      const endRow = document.getElementById("end-row");
+      const nextEl = document.getElementById("next-blink");
+      const progEl = document.getElementById("dialog-progress");
+
+      const full = line[state.lang]();
+      state.graphemes = splitGraphemes(full);
+      state.pos = 0;
+      setMouth(false);
+
+      const isQuote = Boolean(line.quote);
+      const isCreepy = Boolean(line.creepy);
+
+      textEl.classList.toggle("is-quote", isQuote);
+      textEl.classList.toggle("is-creepy", isCreepy);
+      starEl.classList.toggle("is-quote", isQuote);
+      starEl.classList.toggle("is-creepy", isCreepy);
+      pBox.classList.toggle("creepy", isCreepy);
+
+      choiceRow.classList.remove("show");
+      endRow.classList.remove("show");
+      nextEl.style.visibility = "hidden";
+      progEl.textContent = state.inErase ? "???" : `${state.idx + 1} / ${SCRIPT.length}`;
+
+      function finishLine() {
+        state.typing = false;
+        setMouth(false);
+        if (line.isChoice) {
+          choiceRow.classList.add("show");
+        } else if (line.isEnding) {
+          endRow.classList.add("show");
+        } else {
+          nextEl.style.visibility = "visible";
+        }
+      }
+
+      if (instant) {
+        textEl.textContent = full;
+        finishLine();
+        return;
+      }
+
+      textEl.textContent = "";
+      state.typing = true;
+
+      function tick() {
+        if (!state.typing) return;
+        if (state.pos >= state.graphemes.length) {
+          finishLine();
+          return;
+        }
+        const ch = state.graphemes[state.pos++];
+        textEl.textContent += ch;
+
+        if (ch.trim() && !",.!?\n…“”\"".includes(ch)) {
+          playVoiceBlip(isCreepy);
+          setMouth(!state.mouthOpen);
+        } else {
+          setMouth(false);
+        }
+
+        let delay = state.lang === "th" ? 38 : 40;
+        if (isCreepy) delay = 55;
+        if (".!?".includes(ch)) delay = 220;
+        else if (ch === "," || ch === "…") delay = 130;
+        else if (ch === "\n") delay = 260;
+
+        state.timer = setTimeout(tick, delay);
+      }
+
+      tick();
+    }
+
+    function advance() {
+      if (state.screen !== "talk") return;
+      const line = currentLine();
+      if (state.typing) {
+        showLine(line, true);
+        return;
+      }
+      if (line.isChoice || line.isEnding) return;
+
+      if (state.inErase) {
+        state.inErase = false;
+        state.idx = 8; // ไปต่อหลัง ENTER 2027
+        showLine(SCRIPT[state.idx]);
+        return;
+      }
+
+      if (state.idx < SCRIPT.length - 1) {
+        state.idx++;
+        showLine(SCRIPT[state.idx]);
+      }
+    }
+
+    function setScreen(name) {
+      state.screen = name;
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById(`screen-${name}`).classList.add("active");
+      if (name !== "talk") {
+        document.getElementById("portrait-box").classList.remove("creepy");
+        setMouth(false);
+      }
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    /* =========================================================================
+       7) อีเวนต์ปุ่มต่างๆ
+       ========================================================================= */
+    document.getElementById("btn-lang").addEventListener("click", () => {
+      state.lang = state.lang === "th" ? "en" : "th";
+      applyUI();
+      if (state.screen === "talk") {
+        showLine(currentLine(), true);
+      }
+    });
+
+    document.getElementById("btn-ost").addEventListener("click", () => {
+      toggleAudio();
+    });
+
+    document.getElementById("btn-start").addEventListener("click", () => {
+      state.idx = 0;
+      state.inErase = false;
+      setScreen("talk");
+      toggleAudio(true);
+      showLine(SCRIPT[0]);
+    });
+
+    document.getElementById("dialog-box").addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      advance();
+    });
+
+    document.getElementById("btn-enter").addEventListener("click", () => {
+      state.inErase = false;
+      state.idx = 8;
+      showLine(SCRIPT[state.idx]);
+    });
+
+    document.getElementById("btn-erase").addEventListener("click", () => {
+      const box = document.getElementById("dialog-box");
+      box.classList.remove("shake");
+      void box.offsetWidth;
+      box.classList.add("shake");
+      state.inErase = true;
+      showLine(ERASE_LINE);
+    });
+
+    document.getElementById("btn-copy").addEventListener("click", async () => {
+      const name = recipient(state.lang);
+      const text =
+        state.lang === "th"
+          ? `Happy New Year 2027!\nขอให้ปี 2027 เป็นปีที่ใจดีกับ${name}มากๆ\n“แม้จะผ่านอะไรมามากมายแค่ไหน สุดท้ายแล้ว... ก็ยังคงเป็นตัวคุณอยู่ดี”`
+          : `Happy New Year 2027!\nMay 2027 be gentle to you, ${name}.\n"Despite everything, it's still you."`;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      toast(UI[state.lang].copied);
+    });
+
+    document.getElementById("btn-replay").addEventListener("click", () => {
+      clearTimeout(state.timer);
+      state.inErase = false;
+      state.idx = 0;
+      setScreen("title");
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (document.getElementById("file-modal").classList.contains("open")) {
+        if (e.key === "Escape") document.getElementById("file-modal").classList.remove("open");
+        return;
+      }
+      if (e.key.toLowerCase() === "m") {
+        toggleAudio();
+        return;
+      }
+      if (state.screen === "talk" && (e.key === " " || e.key === "Enter" || e.key.toLowerCase() === "z")) {
+        if (document.activeElement && document.activeElement.tagName === "BUTTON") return;
+        e.preventDefault();
+        advance();
+      }
+    });
+
+    /* Modal โหลดไฟล์จากเครื่อง */
+    const modal = document.getElementById("file-modal");
+    document.getElementById("btn-files").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+
+    document.getElementById("inp-idle").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      imgToken++;
+      const url = URL.createObjectURL(f);
+      objectUrls.push(url);
+      idleFound = url;
+      document.getElementById("img-missing").classList.remove("show");
+      updatePortraitImgs();
+      document.getElementById("st-idle").textContent = UI[state.lang].loaded;
+    });
+
+    document.getElementById("inp-talk").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      imgToken++;
+      const url = URL.createObjectURL(f);
+      objectUrls.push(url);
+      talkFound = url;
+      updatePortraitImgs();
+      document.getElementById("st-talk").textContent = UI[state.lang].loaded;
+    });
+
+    document.getElementById("inp-ost").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const url = URL.createObjectURL(f);
+      objectUrls.push(url);
+      state.ostSrcCustom = url;
+      state.ostFailed = false;
+      ostEl.src = url;
+      document.getElementById("st-ost").textContent = UI[state.lang].loaded;
+      if (state.audioOn) {
+        ostEl.play().then(() => {
+          state.ostPlaying = true;
+          renderAudioNote();
+        }).catch(() => {});
+      }
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      objectUrls.forEach((u) => URL.revokeObjectURL(u));
+      objectUrls.length = 0;
+      state.ostSrcCustom = "";
+      state.ostFailed = false;
+      ostIdx = 0;
+      ostEl.pause();
+      ostEl.removeAttribute("src");
+      ["inp-idle", "inp-talk", "inp-ost"].forEach((id) => (document.getElementById(id).value = ""));
+      ["st-idle", "st-talk", "st-ost"].forEach((id) => (document.getElementById(id).textContent = ""));
+      loadDefaultImages();
+      if (state.audioOn) tryPlayOstCandidate();
+      else renderAudioNote();
+    });
+
+    /* เริ่มทำงาน */
+    loadDefaultImages();
+    if (ASSETS.voiceBlip) loadCustomVoice(ASSETS.voiceBlip);
+    applyUI();
+  </script>
+</body>
+</html>
